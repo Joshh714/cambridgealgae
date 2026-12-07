@@ -61,8 +61,8 @@
       clearTimeout(timer);
       return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, data: d }; });
     }).then(function (res) {
-      if (res.status === 200 && res.data.url && /^https:\/\/checkout\.stripe\.com\//.test(res.data.url)) {
-        window.location.assign(res.data.url);
+      if (res.status === 200 && typeof res.data.clientSecret === "string") {
+        mountEmbedded(res.data.clientSecret, ui);
         return;
       }
       ui.busy(false);
@@ -84,6 +84,28 @@
       clearTimeout(timer);
       ui.busy(false);
       ui.fallback();
+    });
+  }
+
+  /* Stripe's embedded payment form. Card details go into Stripe's secure frame, never our code. */
+  var activeCheckout = null;
+  function whenStripeReady(cb, tries) {
+    if (window.Stripe) return cb(true);
+    if ((tries || 0) > 25) return cb(false);
+    setTimeout(function () { whenStripeReady(cb, (tries || 0) + 1); }, 200);
+  }
+  function destroyCheckout() {
+    if (activeCheckout) { try { activeCheckout.destroy(); } catch (e) { /* already gone */ } activeCheckout = null; }
+  }
+  function mountEmbedded(secret, ui) {
+    whenStripeReady(function (ok) {
+      if (!ok || !C.stripePublishableKey) { ui.busy(false); ui.fallback(); return; }
+      destroyCheckout();
+      var stripe = window.Stripe(C.stripePublishableKey);
+      ui.showPay();
+      stripe.initEmbeddedCheckout({ fetchClientSecret: function () { return Promise.resolve(secret); } })
+        .then(function (checkout) { activeCheckout = checkout; checkout.mount("#pay-form"); ui.busy(false); })
+        .catch(function () { ui.hidePay(); ui.busy(false); ui.fallback(); });
     });
   }
 
@@ -141,8 +163,16 @@
     var ui = {
       busy: function (on) { $("checkout").disabled = on; $("checkout").textContent = on ? "Opening secure checkout…" : "Checkout securely"; },
       msg: function (t, warn) { var m = $("basket-msg"); m.textContent = t; m.hidden = !t; m.className = warn ? "notice warn" : "notice"; },
-      fallback: function () { fallbackPanel($("fallback")); }
+      fallback: function () { fallbackPanel($("fallback")); },
+      showPay: function () {
+        if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
+        var pay = $("pay");
+        if (pay.showModal) pay.showModal(); else pay.setAttribute("open", "");
+      },
+      hidePay: function () { var pay = $("pay"); if (pay.close) pay.close(); else pay.removeAttribute("open"); }
     };
+    $("close-pay").addEventListener("click", function () { destroyCheckout(); ui.hidePay(); });
+    $("pay").addEventListener("close", destroyCheckout);
 
     function render() {
       var n = count(basket), sub = subtotal(basket);
@@ -226,8 +256,11 @@
     var ui = {
       busy: function (on) { $("claim").disabled = on; $("claim").textContent = on ? "Opening secure checkout…" : "Claim and pay " + money(extra + C.postage); },
       msg: function (t, warn) { var m = $("gift-msg"); m.textContent = t; m.hidden = !t; m.className = warn ? "notice warn" : "notice"; },
-      fallback: function () { ui.msg("Gift codes can't be redeemed right now. Please try again a little later. Your code is still valid.", true); }
+      fallback: function () { ui.msg("Gift codes can't be redeemed right now. Please try again a little later. Your code is still valid.", true); },
+      showPay: function () { $("claim-area").hidden = true; $("pay").hidden = false; $("pay").scrollIntoView({ behavior: "smooth", block: "start" }); },
+      hidePay: function () { $("pay").hidden = true; $("claim-area").hidden = false; }
     };
+    $("back-to-gift").addEventListener("click", function () { destroyCheckout(); ui.hidePay(); });
     ui.busy(false);
 
     $("claim").addEventListener("click", function () {

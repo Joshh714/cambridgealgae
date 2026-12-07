@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://tvbfpwfczmpihvfqxaqg.supabase.co; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://link.com https://*.link.com; connect-src https://tvbfpwfczmpihvfqxaqg.supabase.co https://api.stripe.com https://checkout.stripe.com https://*.stripe.com https://link.com https://*.link.com; img-src 'self' data: https://*.stripe.com https://link.com https://*.link.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Shop live spirulina | Cambridge Algae</title>
 <meta name="description" content="Live spirulina cultures, starter kits and nutrient media, grown in Cambridge. Royal Mail Tracked UK delivery.">
@@ -98,13 +98,25 @@
     <p class="secure">Live cultures dispatch Monday to Wednesday. UK delivery only.</p>
     <div id="basket-msg" class="notice" hidden aria-live="polite"></div>
     <button class="btn btn-primary btn-block" id="checkout" type="button" disabled>Checkout securely</button>
-    <p class="secure">You pay on Stripe's secure checkout page. Card details never reach us.</p>
+    <p class="secure">Secure payment by Stripe. Card details never reach us.</p>
     <p class="secure"><a href="gift.html">Have a gift code?</a></p>
     <div id="fallback" class="notice warn" hidden></div>
   </div>
 </dialog>
 
-<script src="assets/shop-config.js"></script>
-<script src="assets/shop.js"></script>
+<dialog class="drawer pay" id="pay" aria-labelledby="pay-title">
+  <div class="in">
+    <div class="head">
+      <h2 id="pay-title">Secure checkout</h2>
+      <button class="close" id="close-pay" type="button" aria-label="Close checkout">&times;</button>
+    </div>
+    <p class="secure">Payment is handled by Stripe. Card details go straight to Stripe, never to us.</p>
+    <div id="pay-form"></div>
+  </div>
+</dialog>
+
+<script src="https://js.stripe.com/v3/" defer></script>
+<script src="assets/shop-config.js" defer></script>
+<script src="assets/shop.js" defer></script>
 </body>
 </html>

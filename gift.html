@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://tvbfpwfczmpihvfqxaqg.supabase.co; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://link.com https://*.link.com; connect-src https://tvbfpwfczmpihvfqxaqg.supabase.co https://api.stripe.com https://checkout.stripe.com https://*.stripe.com https://link.com https://*.link.com; img-src 'self' data: https://*.stripe.com https://link.com https://*.link.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Claim your gift | Cambridge Algae</title>
@@ -43,7 +43,7 @@
     <div class="picks" id="picks" role="radiogroup" aria-labelledby="h-pick"></div>
   </section>
 
-  <section class="wrap">
+  <section class="wrap" id="claim-area">
     <div id="with-basket" class="notice" hidden><span id="basket-note"></span></div>
     <div class="totals narrow">
       <span>Your free item</span><span>&pound;0.00</span>
@@ -53,8 +53,15 @@
     </div>
     <div id="gift-msg" class="notice" hidden aria-live="polite"></div>
     <p><button class="btn btn-primary" id="claim" type="button">Claim and pay &pound;3.80</button></p>
-    <p class="secure">You pay on Stripe's secure checkout page. UK delivery only. Live cultures dispatch Monday to Wednesday.</p>
+    <p class="secure">Secure payment by Stripe. UK delivery only. Live cultures dispatch Monday to Wednesday.</p>
     <p class="secure">One code, one free item, one use. See <a href="terms.html#gift-codes">gift code terms</a>.</p>
+  </section>
+
+  <section class="wrap" id="pay" hidden>
+    <h2>Secure checkout</h2>
+    <p class="secure">Payment is handled by Stripe. Card details go straight to Stripe, never to us.</p>
+    <div id="pay-form"></div>
+    <p><button class="linkish" id="back-to-gift" type="button">Change my free item</button></p>
   </section>
 
   <footer class="wrap">
@@ -68,7 +75,8 @@
   </footer>
 </main>
 
-<script src="assets/shop-config.js"></script>
-<script src="assets/shop.js"></script>
+<script src="https://js.stripe.com/v3/" defer></script>
+<script src="assets/shop-config.js" defer></script>
+<script src="assets/shop.js" defer></script>
 </body>
 </html>

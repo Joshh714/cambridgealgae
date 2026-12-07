@@ -117,3 +117,5 @@ footer a{color:var(--muted)}
 .totals.narrow{max-width:360px;margin-block:16px}
 .eyebrow.on-brand{color:var(--on-brand)}
 .mt{margin-top:20px}
+dialog.drawer.pay{max-width:640px}
+#pay-form{min-height:420px}
