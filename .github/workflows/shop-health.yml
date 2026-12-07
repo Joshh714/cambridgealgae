@@ -1,0 +1,29 @@
+# Daily shop health check.
+# 1. Keep-alive: a real database query so Supabase never pauses the project.
+# 2. Reconcile (only if the HEALTH_TOKEN repo secret is set): back-fills any paid
+#    Stripe orders missing from the database and retries Click & Drop pushes.
+# A failed run emails the repo owner (GitHub default notification).
+name: Shop health
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Keep-alive
+        run: |
+          curl -fsS --max-time 30 "https://tvbfpwfczmpihvfqxaqg.supabase.co/functions/v1/ca-health"
+      - name: Reconcile orders
+        env:
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+        if: ${{ env.HEALTH_TOKEN != '' }}
+        run: |
+          curl -fsS --max-time 120 -X POST \
+            -H "Authorization: Bearer ${HEALTH_TOKEN}" \
+            "https://tvbfpwfczmpihvfqxaqg.supabase.co/functions/v1/ca-health"

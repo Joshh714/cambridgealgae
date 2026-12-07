@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://tvbfpwfczmpihvfqxaqg.supabase.co; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Order confirmed | Cambridge Algae</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/shop.css">
+</head>
+<body data-page="success">
+
+<header>
+  <div class="wrap mast">
+    <a class="logo" href="/" aria-label="Cambridge Algae home">
+      <img src="logo.png" alt="Cambridge Algae" width="1503" height="282">
+    </a>
+    <nav>
+      <a href="grow-guide.html">Grow Guide</a>
+      <a href="shop.html">Shop</a>
+      <a href="/#join">Join</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap" id="s-loading">
+    <p class="eyebrow">Thank you</p>
+    <h1>Confirming your order&hellip;</h1>
+    <p class="muted">This takes a few seconds.</p>
+  </section>
+
+  <section class="wrap" id="s-processing" hidden>
+    <p class="eyebrow">Payment received</p>
+    <h1>Thank you. Your order is in.</h1>
+    <p>Stripe is emailing your receipt now. If you earned a gift code, it's on a card in your box.</p>
+    <p class="muted">Questions? <a href="mailto:hello@cambridgealgae.com">hello@cambridgealgae.com</a></p>
+  </section>
+
+  <section class="wrap" id="s-unknown" hidden>
+    <h1>We couldn't find that order.</h1>
+    <p>If you've paid, your Stripe receipt email is your confirmation. Any questions, email <a href="mailto:hello@cambridgealgae.com">hello@cambridgealgae.com</a>.</p>
+    <a class="btn btn-ghost" href="shop.html">Back to the shop</a>
+  </section>
+
+  <div id="s-paid" hidden>
+    <section class="wrap">
+      <p class="eyebrow">Order <span id="o-number"></span></p>
+      <h1>It's alive. Thank you<span id="o-name"></span>.</h1>
+      <p class="muted">Your receipt is on its way from Stripe. We dispatch live cultures Monday to Wednesday by Royal Mail Tracked.</p>
+      <ul id="o-items"></ul>
+    </section>
+
+    <section class="wrap" id="gift" hidden>
+      <div class="giftcard">
+        <p class="eyebrow on-brand">Your gift code</p>
+        <h2>One to grow. One to gift.</h2>
+        <p>One free item from the range. Just pay postage. Give it away or keep it.</p>
+        <div class="code" id="g-code"></div>
+        <p>Valid until <span id="g-exp"></span>. It's also on a card in your box.</p>
+        <div class="actions">
+          <button class="btn btn-light" id="g-share" type="button">Send to a friend</button>
+          <button class="btn btn-light" id="g-copy" type="button">Copy code</button>
+          <a class="btn btn-light" id="g-use" href="gift.html">Use it myself</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>When it arrives</h2>
+      <ol class="steps">
+        <li><span>Open it the day it arrives.</span></li>
+        <li><span>Follow the instruction card in the box to settle your culture in.</span></li>
+        <li><span>Stuck? Ask the growers in our WhatsApp community.</span></li>
+      </ol>
+      <div class="actions mt"><a class="btn btn-primary" id="join" href="https://chat.whatsapp.com/JZwjDYZQZip9RZlPfwoXPS?s=qs&amp;p=i&amp;iam=2" target="_blank" rel="noopener">Join the WhatsApp</a>
+      <a class="btn btn-ghost" href="grow-guide.html">Read the grow guide</a></div>
+    </section>
+  </div>
+
+  <footer class="wrap">
+    <span>
+      <img class="flogo" src="logo.png" alt="Cambridge Algae">
+      Live Spirulina, grown in Cambridge.<br>
+      <a class="email" href="mailto:hello@cambridgealgae.com">hello@cambridgealgae.com</a>
+      <span class="foot-links"><a href="terms.html">Terms</a><a href="delivery-returns.html">Delivery and returns</a><a href="privacy.html">Privacy</a></span>
+    </span>
+    <span>&copy; Cambridge Algae</span>
+  </footer>
+</main>
+
+<script src="assets/shop-config.js"></script>
+<script src="assets/shop.js"></script>
+</body>
+</html>
