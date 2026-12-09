@@ -15,13 +15,13 @@ jobs:
   health:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
     steps:
       - name: Keep-alive
         run: |
           curl -fsS --max-time 30 "https://tvbfpwfczmpihvfqxaqg.supabase.co/functions/v1/ca-health"
       - name: Reconcile orders
-        env:
-          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
         if: ${{ env.HEALTH_TOKEN != '' }}
         run: |
           curl -fsS --max-time 120 -X POST \

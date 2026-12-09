@@ -2,8 +2,8 @@
    price held server-side. No secrets here: this file is public. */
 window.CA_SHOP = {
   apiBase: "https://tvbfpwfczmpihvfqxaqg.supabase.co/functions/v1",
-  // [SET in Phase 1] Stripe publishable key (pk_test_... then pk_live_...). Public by design; not a secret.
-  stripePublishableKey: "",
+  // Stripe publishable key (live). Public by design; not a secret.
+  stripePublishableKey: "pk_live_51UkII3H4DkteRKEnMBDMScfEpMkkHs3Sunr7kkWCvmhTlxGrJZtMeoC9GOQw3OlW5LlWCaJdFWDryRGs54k9s92p00pP2psAIc",
   postage: 3.80,
   maxQty: 5,
   ebayUrl: "https://www.ebay.co.uk/usr/cambridge_algae",
