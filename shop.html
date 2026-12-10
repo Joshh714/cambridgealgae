@@ -6,10 +6,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://link.com https://*.link.com; connect-src https://tvbfpwfczmpihvfqxaqg.supabase.co https://api.stripe.com https://checkout.stripe.com https://*.stripe.com https://link.com https://*.link.com; img-src 'self' data: https://*.stripe.com https://link.com https://*.link.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Shop live spirulina | Cambridge Algae</title>
-<meta name="description" content="Live spirulina cultures, starter kits and nutrient media, grown in Cambridge. Royal Mail Tracked UK delivery.">
+<meta name="description" content="Live spirulina cultures, starter kits and nutrient media, grown in Cambridge. UK delivery.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="assets/shop.css">
+<link rel="stylesheet" href="assets/shop.css?v=20261210">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Product","name":"Live Spirulina Culture Kit","sku":"CA-KIT","image":"https://cambridgealgae.com/assets/products/ca-kit.jpg","brand":{"@type":"Brand","name":"Cambridge Algae"},"description":"Live 10x concentrated spirulina culture, nutrient feed and step-by-step grow instructions.","offers":{"@type":"Offer","priceCurrency":"GBP","price":"19.00","availability":"https://schema.org/InStock","url":"https://cambridgealgae.com/shop.html"}},
@@ -22,7 +22,7 @@
 </head>
 <body data-page="shop">
 
-<div class="offer">First order? Get a gift code. One free item for you or a friend. Just pay postage.</div>
+<div class="offer">First order? One free item.</div>
 
 <header>
   <div class="wrap mast">
@@ -43,7 +43,6 @@
     <p class="eyebrow">Shop</p>
     <h1>Live spirulina.<br>Grown in Cambridge.</h1>
     <p class="muted">Everything to start growing. Everything to keep going.</p>
-    <p class="facts"><span>Royal Mail Tracked &middot; &pound;3.80 per order</span><span>Live cultures dispatch Mon to Wed</span><span>UK delivery</span></p>
     <div id="cancelled" class="notice" hidden>Checkout cancelled. Your basket is saved.</div>
     <noscript><p class="notice">Our basket needs JavaScript. You can also <a href="https://www.ebay.co.uk/usr/cambridge_algae">buy on eBay</a>.</p></noscript>
   </section>
@@ -56,12 +55,6 @@
   <section class="wrap" aria-labelledby="h-nutrients">
     <h2 id="h-nutrients">Nutrients</h2>
     <div class="grid" id="grid-nutrients"></div>
-  </section>
-
-  <section class="wrap">
-    <h2>Got a gift code?</h2>
-    <p class="muted">Claim your free item here. You only pay postage.</p>
-    <a class="btn btn-ghost" href="gift.html">Use a gift code</a>
   </section>
 
   <footer class="wrap">
@@ -92,14 +85,17 @@
     <div id="lines"></div>
     <div class="totals">
       <span>Items</span><span id="t-sub">&pound;0.00</span>
-      <span>Royal Mail Tracked</span><span id="t-post">&pound;0.00</span>
+      <span>Delivery</span><span id="t-post">&pound;0.00</span>
       <span class="grand">Total</span><span class="grand" id="t-total">&pound;0.00</span>
     </div>
-    <p class="secure">Live cultures dispatch Monday to Wednesday. UK delivery only.</p>
+    <div class="field email-field">
+      <label for="email">Your email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254">
+    </div>
+    <p class="secure">First order? Your cheapest item is free. It comes off at checkout.</p>
     <div id="basket-msg" class="notice" hidden aria-live="polite"></div>
     <button class="btn btn-primary btn-block" id="checkout" type="button" disabled>Checkout securely</button>
     <p class="secure">Secure payment by Stripe. Card details never reach us.</p>
-    <p class="secure"><a href="gift.html">Have a gift code?</a></p>
     <div id="fallback" class="notice warn" hidden></div>
   </div>
 </dialog>
@@ -117,6 +113,6 @@
 
 <script src="https://js.stripe.com/v3/" defer></script>
 <script src="assets/shop-config.js" defer></script>
-<script src="assets/shop.js" defer></script>
+<script src="assets/shop.js?v=20261210" defer></script>
 </body>
 </html>
