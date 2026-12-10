@@ -1,5 +1,6 @@
-/* Cambridge Algae shop: basket, checkout hand-off to Stripe, gift codes, order confirmation.
-   No card data is handled here. Checkout happens on Stripe's own page. */
+/* Cambridge Algae shop: basket, checkout hand-off to Stripe, order confirmation.
+   First order offer: the server checks the email and takes the cheapest item off.
+   No card data is handled here. Payment happens in Stripe's secure frame. */
 (function () {
   "use strict";
   var C = window.CA_SHOP;
@@ -7,7 +8,8 @@
   var page = document.body.getAttribute("data-page");
   var BY_SKU = {};
   C.products.forEach(function (p) { BY_SKU[p.sku] = p; });
-  var GIFT_RE = /^GIFT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
+  var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+  var EMAIL_KEY = "ca_email_v1";
 
   /* ---------- helpers ---------- */
   function money(n) { return "£" + Number(n).toFixed(2); }
@@ -69,10 +71,8 @@
       var e = res.data.error;
       if (res.status === 409 && res.data.soldOut) {
         ui.msg("Sorry, " + res.data.soldOut.map(function (s) { return BY_SKU[s] ? BY_SKU[s].name : s; }).join(", ") + " just sold out. Please remove it and try again.", true);
-      } else if (e === "gift_invalid") {
-        ui.msg("That gift code isn't valid. It may have been used or expired.", true);
-      } else if (e === "gift_unavailable" || e === "gift_item_not_eligible") {
-        ui.msg("Gift codes can't be used right now. Please try again later.", true);
+      } else if (e === "invalid_email") {
+        ui.msg("Please check your email address.", true);
       } else if (res.status === 429) {
         ui.msg("Too many tries. Please wait a minute and try again.", true);
       } else if (res.status === 400) {
@@ -148,7 +148,7 @@
           el("h3", { text: p.name }),
           el("p", { class: "desc", text: p.desc }),
           el("div", { class: "price", text: money(p.price) }),
-          el("p", { class: "post", text: "+ " + money(C.postage) + " Royal Mail Tracked per order" }),
+          el("p", { class: "post", text: "+ " + money(C.postage) + " delivery per order" }),
           btn,
           addedNote
         ])
@@ -212,66 +212,21 @@
     $("open-basket").addEventListener("click", open);
     $("open-basket-2").addEventListener("click", open);
     $("close-basket").addEventListener("click", function () { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
+    var emailIn = $("email");
+    try { emailIn.value = window.localStorage.getItem(EMAIL_KEY) || ""; } catch (e) { /* not stored */ }
     $("checkout").addEventListener("click", function () {
       basket = load();
       if (!count(basket)) return;
-      startCheckout({ items: items(basket) }, ui);
+      var email = emailIn.value.trim().toLowerCase();
+      if (!EMAIL_RE.test(email)) { ui.msg("Please enter your email so we can confirm your order.", true); emailIn.focus(); return; }
+      try { window.localStorage.setItem(EMAIL_KEY, email); } catch (e) { /* in-memory only */ }
+      startCheckout({ items: items(basket), email: email }, ui);
     });
 
     if (/[?&]cancelled=1/.test(window.location.search)) {
       $("cancelled").hidden = false;
     }
     render();
-  }
-
-  /* ---------- gift page ---------- */
-  function initGift() {
-    var params = new URLSearchParams(window.location.search);
-    var input = $("gift-code");
-    input.value = (params.get("code") || "").toUpperCase().trim();
-    var basket = load();
-    var picks = $("picks");
-
-    C.products.filter(function (p) { return p.gift; }).forEach(function (p, i) {
-      var radio = el("input", { type: "radio", name: "gift-sku", value: p.sku, id: "g-" + p.sku });
-      if (i === 0) radio.checked = true;
-      picks.appendChild(el("label", { class: "pick", for: "g-" + p.sku }, [
-        radio,
-        el("img", { src: p.image, alt: "", width: "64", height: "80" }),
-        el("span", null, [el("strong", { text: p.name }), el("br"), el("span", { class: "muted mono", text: p.size })]),
-        el("span", { class: "mono", text: "Free" })
-      ]));
-    });
-
-    var extra = subtotal(basket);
-    if (count(basket)) {
-      $("with-basket").hidden = false;
-      Array.prototype.forEach.call(document.querySelectorAll(".g-extra-row"), function (n) { n.hidden = false; });
-      $("basket-note").textContent = "Your basket (" + count(basket) + " items, " + money(extra) + ") will be added to this order. One delivery charge.";
-    }
-    $("g-post").textContent = money(C.postage);
-    $("g-extra").textContent = money(extra);
-    $("g-total").textContent = money(extra + C.postage);
-
-    var ui = {
-      busy: function (on) { $("claim").disabled = on; $("claim").textContent = on ? "Opening secure checkout…" : "Claim and pay " + money(extra + C.postage); },
-      msg: function (t, warn) { var m = $("gift-msg"); m.textContent = t; m.hidden = !t; m.className = warn ? "notice warn" : "notice"; },
-      fallback: function () { ui.msg("Gift codes can't be redeemed right now. Please try again a little later. Your code is still valid.", true); },
-      showPay: function () { $("claim-area").hidden = true; $("pay").hidden = false; $("pay").scrollIntoView({ behavior: "smooth", block: "start" }); },
-      hidePay: function () { $("pay").hidden = true; $("claim-area").hidden = false; }
-    };
-    $("back-to-gift").addEventListener("click", function () { destroyCheckout(); ui.hidePay(); });
-    ui.busy(false);
-
-    $("claim").addEventListener("click", function () {
-      var code = input.value.toUpperCase().replace(/\s+/g, "").trim();
-      if (/^GIFT[A-Z0-9]{8}$/.test(code)) code = "GIFT-" + code.slice(4, 8) + "-" + code.slice(8);
-      input.value = code;
-      if (!GIFT_RE.test(code)) { ui.msg("Please check the code. It looks like GIFT-XXXX-XXXX.", true); return; }
-      var chosen = document.querySelector("input[name=gift-sku]:checked");
-      if (!chosen) { ui.msg("Pick your free item.", true); return; }
-      startCheckout({ items: items(load()), gift: { code: code, sku: chosen.value } }, ui);
-    });
   }
 
   /* ---------- success page ---------- */
@@ -304,27 +259,8 @@
       var ul = $("o-items");
       ul.textContent = "";
       (d.items || []).forEach(function (it) {
-        ul.appendChild(el("li", { text: it.qty + " × " + it.name + (it.gift ? " (gift, free)" : "") }));
+        ul.appendChild(el("li", { text: it.qty + " × " + it.name + (it.gift ? " (free, first order)" : "") }));
       });
-      if (d.giftCode) {
-        $("gift").hidden = false;
-        $("g-code").textContent = d.giftCode;
-        if (d.giftExpires) {
-          var dt = new Date(d.giftExpires);
-          $("g-exp").textContent = dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-        }
-        var link = window.location.origin + "/gift.html?code=" + encodeURIComponent(d.giftCode);
-        var text = "A free gift from Cambridge Algae: one free item, just pay postage. Code " + d.giftCode + " at " + link;
-        $("g-copy").addEventListener("click", function () {
-          var done = function () { $("g-copy").textContent = "Copied"; };
-          if (navigator.clipboard) navigator.clipboard.writeText(d.giftCode).then(done, function () {});
-        });
-        $("g-share").addEventListener("click", function () {
-          if (navigator.share) navigator.share({ title: "A gift from Cambridge Algae", text: text, url: link }).catch(function () {});
-          else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
-        });
-        $("g-use").setAttribute("href", link);
-      }
       show("s-paid");
     }
     show("s-loading");
@@ -332,6 +268,5 @@
   }
 
   if (page === "shop") initShop();
-  if (page === "gift") initGift();
   if (page === "success") initSuccess();
 })();

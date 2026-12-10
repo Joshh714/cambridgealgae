@@ -119,3 +119,6 @@ footer a{color:var(--muted)}
 .mt{margin-top:20px}
 dialog.drawer.pay{max-width:640px}
 #pay-form{min-height:420px}
+
+.email-field{max-width:none;margin:14px 0 6px}
+.email-field input{font-family:inherit;font-size:16px;letter-spacing:0;text-transform:none;padding:11px 12px}
